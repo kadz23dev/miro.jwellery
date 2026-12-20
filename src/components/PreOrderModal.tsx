@@ -8,7 +8,7 @@ import {
   RingCategory,
   RingProduct,
 } from '../data/rings';
-import { RingImage } from './RingImage';
+import { MetalPreviewImage } from './MetalPreviewImage';
 
 interface PreOrderModalProps {
   ring: RingProduct | null;
@@ -30,13 +30,6 @@ const METALS: MetalOption[] = [
 ];
 
 const CARATS = ['1.5 ct', '2.0 ct', '2.4 ct'];
-
-const METAL_FILTERS: Record<MetalOption, string> = {
-  '950 Platinum': 'brightness(1.02) contrast(1.05) saturate(1)',
-  '18k White Gold': 'brightness(1.14) contrast(0.98) saturate(0.72)',
-  '18k Champagne Gold':
-    'sepia(0.58) saturate(1.9) hue-rotate(-14deg) brightness(1.06) contrast(1.05)',
-};
 
 const CARAT_SCALES: Record<string, string> = {
   '1.5 ct': 'scale-[0.96]',
@@ -139,30 +132,18 @@ export function PreOrderModal({ ring, onClose, onReserve }: PreOrderModalProps) 
         <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-white/10 bg-black flex flex-col justify-between">
           <div className="relative flex-1 min-h-[260px] sm:min-h-[320px] md:min-h-[380px] w-full flex items-center justify-center overflow-hidden bg-black">
             <div
-              className={`h-full w-full transition-all duration-500 ease-out ${
+              className={`h-full w-full transition-transform duration-500 ease-out ${
                 CARAT_SCALES[carat] ?? 'scale-100'
               }`}
-              style={{ filter: METAL_FILTERS[metal] }}
             >
-              <RingImage
+              <MetalPreviewImage
                 src={ring.image}
                 alt={ring.alt}
                 title={ring.name}
+                metal={metal}
                 className="h-full w-full object-cover object-center mix-blend-lighten"
               />
             </div>
-
-            {/* Subtle Metallic Tint Overlay */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-500 mix-blend-color ${
-                metal === '18k Champagne Gold'
-                  ? 'bg-amber-300/25 opacity-100'
-                  : metal === '18k White Gold'
-                    ? 'bg-slate-200/15 opacity-100'
-                    : 'opacity-0'
-              }`}
-            />
 
             <span className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-[9px] font-medium uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
               {metal} · {carat}
