@@ -33,7 +33,7 @@ export interface CartItem {
   quantity: number;
 }
 
-export const HERO_RING_IMAGE = '/assets/images/hero_ring_arch_1797760748743.jpg';
+export const HERO_RING_IMAGE = '/assets/images/ring_solitaire_radiance_1797760746772.jpg';
 
 export const RINGS: RingProduct[] = [
   {

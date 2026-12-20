@@ -19,15 +19,15 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative h-[210vh] w-full bg-transparent text-white pointer-events-none"
+      className="relative h-[180vh] sm:h-[210vh] w-full bg-transparent text-white pointer-events-none"
     >
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between pt-24 sm:pt-28 pb-8 px-6 sm:px-10 lg:px-14 overflow-hidden">
+      <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between pt-20 sm:pt-28 pb-6 sm:pb-8 px-5 sm:px-10 lg:px-14 overflow-hidden">
         {/* Top Right Pre-Order Pill */}
         <div className="relative z-10 mx-auto w-full max-w-[1520px] flex items-center justify-end pt-2">
           <button
             type="button"
             onClick={onPreOrder}
-            className={`pointer-events-auto hidden sm:inline-flex items-center rounded-full border border-white/25 bg-black/55 px-5 py-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white backdrop-blur-md transition-all duration-500 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white ${
+            className={`pointer-events-auto inline-flex items-center rounded-full border border-white/25 bg-black/55 px-4 py-1.5 sm:px-5 sm:py-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white backdrop-blur-md transition-all duration-500 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white ${
               ringsRevealed ? 'opacity-100' : 'opacity-65'
             }`}
           >

@@ -87,7 +87,7 @@ export function CartDrawer({
       aria-modal="true"
       aria-label="Shopping Bag"
     >
-      <div className="relative h-full w-full max-w-md border-l border-white/15 bg-black text-white flex flex-col justify-between overflow-hidden">
+      <div className="relative h-[100dvh] w-full sm:max-w-md border-l border-white/15 bg-black text-white flex flex-col justify-between overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div>

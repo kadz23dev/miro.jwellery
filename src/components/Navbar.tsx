@@ -32,7 +32,7 @@ export function Navbar({
             onClick={onResetToRuby}
             title="Reset to Red Ruby start"
             aria-label="Reset to Red Ruby start"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -42,7 +42,7 @@ export function Navbar({
             onClick={onConfigureActive}
             title="Configure active ring"
             aria-label="Configure active ring"
-            className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
           >
             <SlidersHorizontal className="h-4 w-4" />
           </button>
@@ -50,7 +50,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenCart}
-            className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-[11px] font-medium tracking-[0.06em] text-black shadow-[0_8px_30px_rgba(255,255,255,0.12)] transition-transform duration-200 hover:scale-[1.03] tabular-nums whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 sm:px-5 sm:py-2.5 text-[11px] font-medium tracking-[0.06em] text-black shadow-[0_8px_30px_rgba(255,255,255,0.12)] transition-transform duration-200 hover:scale-[1.03] tabular-nums whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Cart ({cartCount})
           </button>

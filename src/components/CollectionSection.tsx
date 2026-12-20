@@ -52,7 +52,7 @@ export function CollectionSection({
           <div
             role="tablist"
             aria-label="Ring category filter"
-            className="flex items-center gap-2 border border-white/15 bg-black/60 p-1 self-start md:self-auto"
+            className="flex items-center gap-1.5 sm:gap-2 border border-white/15 bg-black/60 p-1 self-start md:self-auto overflow-x-auto max-w-full"
           >
             {filterOptions.map((option) => {
               const active = filter === option.id;
@@ -86,7 +86,14 @@ export function CollectionSection({
               className="group flex flex-col justify-between border border-white/10 bg-black/80 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5"
             >
               <div>
-                <RingCardPreview ring={ring} isHovered={hoveredId === ring.id} />
+                <div
+                  onClick={() =>
+                    setHoveredId((curr) => (curr === ring.id ? null : ring.id))
+                  }
+                  className="cursor-pointer"
+                >
+                  <RingCardPreview ring={ring} isHovered={hoveredId === ring.id} />
+                </div>
 
                 <div className="p-6">
                   <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-white/45">

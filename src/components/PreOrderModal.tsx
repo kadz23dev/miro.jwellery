@@ -53,7 +53,7 @@ export function PreOrderModal({ ring, onClose, onReserve }: PreOrderModalProps) 
       aria-modal="true"
       aria-labelledby="preorder-title"
     >
-      <div className="relative w-full max-w-4xl border border-white/20 bg-black text-white grid grid-cols-1 md:grid-cols-12 overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full max-w-4xl border border-white/20 bg-black text-white grid grid-cols-1 md:grid-cols-12 overflow-hidden max-h-[92dvh] overflow-y-auto">
         <button
           type="button"
           onClick={onClose}
