@@ -85,7 +85,6 @@ export function OrnamentShowcaseStage({
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
-    let currentScale = 1;
     let rafId = 0;
 
     const onPointerMove = (e: PointerEvent) => {
@@ -99,16 +98,11 @@ export function OrnamentShowcaseStage({
     const tick = () => {
       currentX += (targetX - currentX) * 0.08;
       currentY += (targetY - currentY) * 0.08;
-      const targetScale =
-        !hoveredRing && !selectedRing
-          ? 1.0 + introProgressRef.current * 0.16
-          : 1.02;
-      currentScale += (targetScale - currentScale) * 0.1;
 
       if (tiltWrapperRef.current) {
         tiltWrapperRef.current.style.transform = `perspective(1400px) rotateX(${currentX.toFixed(
           2,
-        )}deg) rotateY(${currentY.toFixed(2)}deg) scale(${currentScale.toFixed(4)})`;
+        )}deg) rotateY(${currentY.toFixed(2)}deg)`;
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -201,10 +195,16 @@ export function OrnamentShowcaseStage({
       return null;
     };
 
-    const drawFullScreen = (img: HTMLImageElement, alpha: number) => {
+    const drawAdaptive = (
+      img: HTMLImageElement,
+      alpha: number,
+      coverBlend: number,
+    ) => {
       const iw = img.naturalWidth || 1080;
       const ih = img.naturalHeight || 1920;
-      const scale = Math.max(viewW / iw, viewH / ih);
+      const containScale = Math.min(viewW / iw, viewH / ih);
+      const coverScale = Math.max(viewW / iw, viewH / ih);
+      const scale = containScale + (coverScale - containScale) * coverBlend;
       const dw = iw * scale;
       const dh = ih * scale;
       const dx = (viewW - dw) * 0.5;
@@ -217,19 +217,24 @@ export function OrnamentShowcaseStage({
     let hoverStartTime: number | null = null;
     let lastFrameDrawn = -1;
     let lastAlphaDrawn = -1;
+    let lastBlendDrawn = -1;
     let rafId = 0;
 
     const tick = (now: number) => {
       if (destroyed) return;
 
       let exactFrame = 0;
+      let coverBlend = 0;
       if (isHoverPreview) {
         if (hoverStartTime === null) hoverStartTime = now;
         const elapsed = (now - hoverStartTime) / 1000;
         exactFrame = (elapsed * 48) % total;
+        coverBlend = 0.5;
       } else {
         dampedScroll += (introProgressRef.current - dampedScroll) * 0.14;
         exactFrame = Math.max(0, Math.min(total - 1, dampedScroll * (total - 1)));
+        // Smooth bell curve: 0 (original) -> 1 (full screen cover while rotating) -> 0 (back to original)
+        coverBlend = Math.sin(Math.max(0, Math.min(1, dampedScroll)) * Math.PI);
       }
 
       const frameA = Math.floor(exactFrame);
@@ -239,23 +244,26 @@ export function OrnamentShowcaseStage({
       const imgA = findNearest(frameA);
       const imgB = loaded.get(frameB) ?? null;
       const roundedFrac = Math.round(frac * 20) / 20;
+      const roundedBlend = Math.round(coverBlend * 200) / 200;
 
       if (
         imgA &&
         (frameA !== lastFrameDrawn ||
           roundedFrac !== lastAlphaDrawn ||
+          roundedBlend !== lastBlendDrawn ||
           !loaded.has(frameA))
       ) {
         lastFrameDrawn = frameA;
         lastAlphaDrawn = roundedFrac;
+        lastBlendDrawn = roundedBlend;
 
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, viewW, viewH);
 
-        drawFullScreen(imgA, 1);
+        drawAdaptive(imgA, 1, coverBlend);
         if (imgB && frac > 0.05) {
-          drawFullScreen(imgB, frac);
+          drawAdaptive(imgB, frac, coverBlend);
         }
 
         ctx.globalAlpha = 1;
@@ -309,7 +317,7 @@ export function OrnamentShowcaseStage({
             <img
               src={selectedRing.image}
               alt={selectedRing.alt}
-              className="h-full w-full object-cover object-center mix-blend-lighten"
+              className="max-h-[82vh] max-w-[85vw] object-contain mix-blend-lighten"
             />
           ) : null}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_32%,rgba(0,0,0,0.82)_78%)]" />
