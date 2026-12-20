@@ -61,7 +61,7 @@ export function IntroVideoStage({
         playsInline
         onEnded={triggerHandoff}
         onError={triggerHandoff}
-        className="h-full w-full object-contain object-center"
+        className="max-h-[86dvh] max-w-[94vw] w-auto h-auto object-contain"
       />
       <div
         aria-hidden="true"
