@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Check, Minus, Plus, Trash2, X } from 'lucide-react';
 import { CartItem } from '../data/rings';
+import { CheckoutSuccessOverlay } from './CheckoutSuccessOverlay';
 import { RingImage } from './RingImage';
 
 interface CartDrawerProps {
@@ -80,6 +81,24 @@ export function CartDrawer({
     onRemoveKeys(selectedItems.map((i) => i.cartKey));
   };
 
+  if (orderCode && confirmedItems) {
+    return (
+      <CheckoutSuccessOverlay
+        clientName={clientName}
+        clientEmail={clientEmail}
+        orderCode={orderCode}
+        items={confirmedItems}
+        onClose={() => {
+          setConfirmedItems(null);
+          setOrderCode(null);
+          setClientName('');
+          setClientEmail('');
+          onClose();
+        }}
+      />
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
@@ -115,35 +134,65 @@ export function CartDrawer({
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-6">
           {orderCode && confirmedItems ? (
-            <div className="border border-white/20 p-6 space-y-4">
-              <div className="flex items-center gap-3 text-white">
-                <Check className="h-5 w-5 shrink-0" />
-                <span className="text-xs font-medium uppercase tracking-[0.16em]">
-                  Checkout {orderCode} Confirmed
-                </span>
+            <div className="space-y-5">
+              {/* Luxury Box Placement Video */}
+              <div className="relative overflow-hidden border border-white/20 bg-black">
+                <video
+                  src="/assets/checkout-luxury-box.mp4"
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full aspect-video object-cover"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/90">
+                    Atelier Box Sealing
+                  </span>
+                  <span className="rounded-full border border-white/25 bg-black/70 px-2.5 py-0.5 text-[9px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md">
+                    {confirmedItems.length}{' '}
+                    {confirmedItems.length === 1 ? 'Piece' : 'Pieces'}
+                  </span>
+                </div>
               </div>
-              <p className="text-xs font-light leading-relaxed text-white/60">
-                Thank you, {clientName}. Every checked piece below is reserved and
-                dispatched to {clientEmail}:
-              </p>
-              <ul className="divide-y divide-white/10 border-t border-white/10 pt-2">
-                {confirmedItems.map((item) => (
-                  <li
-                    key={item.cartKey}
-                    className="py-2.5 flex items-center justify-between gap-3 text-xs"
-                  >
-                    <span className="flex items-center gap-2 text-white/90">
-                      <Check className="h-3.5 w-3.5 text-white shrink-0" />
-                      <span>
-                        {item.ring.name} ({item.carat}) × {item.quantity}
+
+              {/* Confirmed Receipt */}
+              <div className="border border-white/20 p-5 space-y-4">
+                <div className="flex items-center gap-3 text-white">
+                  <Check className="h-5 w-5 shrink-0" />
+                  <span className="text-xs font-medium uppercase tracking-[0.16em]">
+                    Checkout {orderCode} Confirmed
+                  </span>
+                </div>
+                <p className="text-xs font-light leading-relaxed text-white/60">
+                  Thank you, {clientName}. Every checked piece below is placed in
+                  its signature MIRA presentation box and dispatched to{' '}
+                  {clientEmail}:
+                </p>
+                <ul className="divide-y divide-white/10 border-t border-white/10 pt-2">
+                  {confirmedItems.map((item) => (
+                    <li
+                      key={item.cartKey}
+                      className="py-3 flex items-center justify-between gap-3 text-xs"
+                    >
+                      <span className="flex items-center gap-2.5 text-white/90 min-w-0">
+                        <img
+                          src={item.ring.image}
+                          alt={item.ring.name}
+                          className="h-8 w-8 shrink-0 object-cover border border-white/15"
+                        />
+                        <span className="truncate">
+                          {item.ring.name} ({item.metal} · {item.carat}) ×{' '}
+                          {item.quantity}
+                        </span>
                       </span>
-                    </span>
-                    <span className="tabular-nums text-white/70">
-                      ${(item.unitPrice * item.quantity).toLocaleString()}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                      <span className="tabular-nums text-white/75 shrink-0">
+                        ${(item.unitPrice * item.quantity).toLocaleString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ) : items.length === 0 ? (
             <div className="py-16 text-center space-y-3">
