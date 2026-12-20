@@ -126,6 +126,7 @@ export default function App() {
 
       <div className="relative z-10">
         <Navbar
+          introLoaded={introLoaded}
           onResetToRuby={handleResetToRuby}
           onConfigureActive={() => setModalRing(activeDisplayRing)}
           cartCount={totalCount}

@@ -113,7 +113,7 @@ export function RingCardPreview({ ring, isHovered }: RingCardPreviewProps) {
       if (destroyed) return;
       if (startTime === null) startTime = now;
       const elapsed = (now - startTime) / 1000;
-      const frameIdx = Math.floor((elapsed * 45) % total);
+      const frameIdx = Math.floor((elapsed * 18) % total);
 
       if (frameIdx !== lastFrame || !loaded.has(frameIdx)) {
         const img = findNearest(frameIdx);

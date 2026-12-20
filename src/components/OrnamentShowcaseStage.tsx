@@ -228,10 +228,10 @@ export function OrnamentShowcaseStage({
       if (isHoverPreview) {
         if (hoverStartTime === null) hoverStartTime = now;
         const elapsed = (now - hoverStartTime) / 1000;
-        exactFrame = (elapsed * 48) % total;
+        exactFrame = (elapsed * 18) % total;
         coverBlend = 0.5;
       } else {
-        dampedScroll += (introProgressRef.current - dampedScroll) * 0.14;
+        dampedScroll += (introProgressRef.current - dampedScroll) * 0.06;
         exactFrame = Math.max(0, Math.min(total - 1, dampedScroll * (total - 1)));
         // Smooth bell curve: 0 (original) -> 1 (full screen cover while rotating) -> 0 (back to original)
         coverBlend = Math.sin(Math.max(0, Math.min(1, dampedScroll)) * Math.PI);

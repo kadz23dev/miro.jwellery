@@ -1,6 +1,8 @@
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { AmbientAudioToggle } from './AmbientAudioToggle';
 
 interface NavbarProps {
+  introLoaded: boolean;
   onResetToRuby: () => void;
   onConfigureActive: () => void;
   cartCount: number;
@@ -8,6 +10,7 @@ interface NavbarProps {
 }
 
 export function Navbar({
+  introLoaded,
   onResetToRuby,
   onConfigureActive,
   cartCount,
@@ -27,6 +30,8 @@ export function Navbar({
 
         {/* Right: Circular Utility Icons + White Pill Cart Button */}
         <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <AmbientAudioToggle ready={introLoaded} />
+
           <button
             type="button"
             onClick={onResetToRuby}
