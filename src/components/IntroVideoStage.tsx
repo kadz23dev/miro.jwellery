@@ -54,19 +54,31 @@ export function IntroVideoStage({
         active ? 'pointer-events-auto' : 'pointer-events-none opacity-0'
       } ${fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
-      <video
-        ref={videoRef}
-        src="/assets/Ruby_ring_creation_animation_7fb0a58c_1080p.mp4"
-        preload="auto"
-        playsInline
-        onEnded={triggerHandoff}
-        onError={triggerHandoff}
-        className="max-h-[86dvh] max-w-[94vw] w-auto h-auto object-contain"
-      />
+      {/* Subtle Crimson Atelier Ambient Glow behind portrait video on widescreen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(0,0,0,0.75)_88%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_65%_at_50%_50%,rgba(163,22,55,0.16)_0%,rgba(0,0,0,0)_72%)]"
       />
+
+      <div
+        className="relative h-full flex items-center justify-center"
+        style={{
+          WebkitMaskImage:
+            'radial-gradient(ellipse 68% 92% at 50% 50%, black 60%, transparent 100%)',
+          maskImage:
+            'radial-gradient(ellipse 68% 92% at 50% 50%, black 60%, transparent 100%)',
+        }}
+      >
+        <video
+          ref={videoRef}
+          src="/assets/Ruby_ring_creation_animation_7fb0a58c_1080p.mp4"
+          preload="auto"
+          playsInline
+          onEnded={triggerHandoff}
+          onError={triggerHandoff}
+          className="h-[100dvh] w-auto max-w-full object-contain"
+        />
+      </div>
 
       {/* Subtle Skip button */}
       {active && !fadingOut ? (
