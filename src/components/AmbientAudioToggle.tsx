@@ -21,8 +21,29 @@ let chordTimer: number | null = null;
 let melodyTimer: number | null = null;
 
 /**
+ * Pre-unlocks the shared AudioContext synchronously inside a user gesture
+ * without starting the main-page music yet (so the intro video audio plays cleanly).
+ */
+export function unlockAtelierAudio() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!sharedCtx) {
+      sharedCtx = new AudioCtx();
+    }
+    if (sharedCtx.state === 'suspended') {
+      sharedCtx.resume().catch(() => {});
+    }
+  } catch {
+    // Ignore
+  }
+}
+
+/**
  * Call synchronously inside a user gesture (like "Enter Atelier" click)
- * to guarantee Web Audio playback on Vercel, Chrome, and iOS Safari.
+ * or after unlockAtelierAudio() once the intro video completes.
  */
 export function startAtelierAudio() {
   try {

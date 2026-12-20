@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Gem } from 'lucide-react';
-import { startAtelierAudio } from './AmbientAudioToggle';
+import { unlockAtelierAudio } from './AmbientAudioToggle';
 
 interface IntroLoaderProps {
   onComplete: () => void;
@@ -43,9 +43,9 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
 
   const handleEnter = () => {
     if (!readyToEnter || exiting) return;
-    startAtelierAudio();
+    unlockAtelierAudio();
     setExiting(true);
-    window.setTimeout(() => onCompleteRef.current(), 650);
+    window.setTimeout(() => onCompleteRef.current(), 450);
   };
 
   const stageText =

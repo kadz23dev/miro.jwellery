@@ -31,9 +31,24 @@ function getFrameUrl(folder: string, idx: number): string {
 
 export function RingCardPreview({ ring, isHovered }: RingCardPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  // Handle .mp4 preview video playback on hover/tap
   useEffect(() => {
-    if (!isHovered) return;
+    const video = videoRef.current;
+    if (!video || !ring.previewVideo) return;
+
+    if (isHovered) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [isHovered, ring.previewVideo]);
+
+  // Handle 300-frame canvas playback for frame-sequence rings
+  useEffect(() => {
+    if (!isHovered || ring.previewVideo || !ring.sequenceFolder) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -41,7 +56,7 @@ export function RingCardPreview({ ring, isHovered }: RingCardPreviewProps) {
     if (!ctx) return;
 
     const folder = ring.sequenceFolder;
-    const total = ring.frameCount;
+    const total = ring.frameCount ?? 300;
     const { map: loaded, loading } = getCache(folder);
     const queue: number[] = [];
     let destroyed = false;
@@ -121,7 +136,6 @@ export function RingCardPreview({ ring, isHovered }: RingCardPreviewProps) {
           lastFrame = frameIdx;
           const iw = img.naturalWidth || 1080;
           const ih = img.naturalHeight || 1920;
-          // Cover-crop cleanly inside the 4:3 card frame
           const scale = Math.max(w / iw, h / ih);
           const dw = iw * scale;
           const dh = ih * scale;
@@ -142,7 +156,7 @@ export function RingCardPreview({ ring, isHovered }: RingCardPreviewProps) {
       destroyed = true;
       cancelAnimationFrame(rafId);
     };
-  }, [isHovered, ring.frameCount, ring.sequenceFolder]);
+  }, [isHovered, ring.frameCount, ring.previewVideo, ring.sequenceFolder]);
 
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-black border-b border-white/10">
@@ -154,12 +168,28 @@ export function RingCardPreview({ ring, isHovered }: RingCardPreviewProps) {
           isHovered ? 'opacity-0 scale-[1.03]' : 'opacity-100 group-hover:scale-[1.03]'
         }`}
       />
-      <canvas
-        ref={canvasRef}
-        className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 ${
-          isHovered ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+
+      {ring.previewVideo ? (
+        <video
+          ref={videoRef}
+          src={ring.previewVideo}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+            isHovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 ${
+            isHovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+
       <span
         className={`pointer-events-none absolute top-3 right-3 rounded-full border border-white/25 bg-black/70 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.16em] text-white/90 backdrop-blur-md transition-opacity duration-300 ${
           isHovered ? 'opacity-100' : 'opacity-0'

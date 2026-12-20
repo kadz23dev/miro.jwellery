@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   LanguageCode,
   RINGS,
@@ -8,28 +8,48 @@ import {
 } from '../data/rings';
 import { RingCardPreview } from './RingCardPreview';
 
+type SortOrder = 'featured' | 'price-asc' | 'price-desc';
+
 interface CollectionSectionProps {
   language: LanguageCode;
+  category: RingCategory;
+  onCategoryChange: (cat: RingCategory) => void;
   onConfigureRing: (ring: RingProduct) => void;
   onQuickAdd: (ring: RingProduct) => void;
 }
 
 export function CollectionSection({
   language,
+  category,
+  onCategoryChange,
   onConfigureRing,
   onQuickAdd,
 }: CollectionSectionProps) {
-  const [filter, setFilter] = useState<RingCategory>('all');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('featured');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const t = TRANSLATIONS[language].shop;
 
-  const filteredRings =
-    filter === 'all' ? RINGS : RINGS.filter((item) => item.category === filter);
+  const filteredAndSorted = useMemo(() => {
+    const base =
+      category === 'all'
+        ? RINGS
+        : RINGS.filter((item) => item.category === category);
+
+    if (sortOrder === 'price-asc') {
+      return [...base].sort((a, b) => a.basePrice - b.basePrice);
+    }
+    if (sortOrder === 'price-desc') {
+      return [...base].sort((a, b) => b.basePrice - a.basePrice);
+    }
+    return base;
+  }, [category, sortOrder]);
 
   const filterOptions: { id: RingCategory; label: string }[] = [
     { id: 'all', label: t.all },
-    { id: 'solitaires', label: t.solitaires },
-    { id: 'bands', label: t.bands },
+    { id: 'rings', label: 'Rings' },
+    { id: 'earrings', label: 'Earrings' },
+    { id: 'necklaces', label: 'Necklaces' },
+    { id: 'bracelets', label: 'Bracelets' },
   ];
 
   return (
@@ -38,8 +58,8 @@ export function CollectionSection({
       className="border-t border-white/10 bg-black/60 backdrop-blur-[2px] py-24 px-6 sm:px-10 lg:px-14"
     >
       <div className="mx-auto max-w-[1440px]">
-        {/* Header + Interactive Filter Controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-white/10">
+        {/* Header + Interactive Category & Sort Controls */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-white/10">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">
               {t.kicker}
@@ -49,40 +69,55 @@ export function CollectionSection({
             </h2>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Ring category filter"
-            className="flex items-center gap-1.5 sm:gap-2 border border-white/15 bg-black/60 p-1 self-start md:self-auto overflow-x-auto max-w-full"
-          >
-            {filterOptions.map((option) => {
-              const active = filter === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(option.id)}
-                  className={`px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white ${
-                    active
-                      ? 'bg-white text-black font-medium'
-                      : 'text-white/60 hover:text-white font-light'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 self-start lg:self-auto max-w-full">
+            <div
+              role="tablist"
+              aria-label="Jewelry category filter"
+              className="flex items-center gap-1.5 sm:gap-2 border border-white/15 bg-black/60 p-1 overflow-x-auto max-w-full"
+            >
+              {filterOptions.map((option) => {
+                const active = category === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onCategoryChange(option.id)}
+                    className={`px-3.5 py-2 text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white ${
+                      active
+                        ? 'bg-white text-black font-medium'
+                        : 'text-white/60 hover:text-white font-light'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <select
+              aria-label="Sort pieces"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+              className="border border-white/15 bg-black/80 px-3.5 py-2.5 text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-white/85 focus:border-white focus:outline-none"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
           </div>
         </div>
 
         {/* Product Grid */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredRings.map((ring) => (
+          {filteredAndSorted.map((ring) => (
             <article
               key={ring.id}
               onMouseEnter={() => setHoveredId(ring.id)}
-              onMouseLeave={() => setHoveredId((curr) => (curr === ring.id ? null : curr))}
+              onMouseLeave={() =>
+                setHoveredId((curr) => (curr === ring.id ? null : curr))
+              }
               className="group flex flex-col justify-between border border-white/10 bg-black/80 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5"
             >
               <div>
@@ -92,7 +127,10 @@ export function CollectionSection({
                   }
                   className="cursor-pointer"
                 >
-                  <RingCardPreview ring={ring} isHovered={hoveredId === ring.id} />
+                  <RingCardPreview
+                    ring={ring}
+                    isHovered={hoveredId === ring.id}
+                  />
                 </div>
 
                 <div className="p-6">

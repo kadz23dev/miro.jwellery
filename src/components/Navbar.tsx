@@ -1,8 +1,6 @@
-import { RotateCcw, SlidersHorizontal } from 'lucide-react';
-import { AmbientAudioToggle } from './AmbientAudioToggle';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface NavbarProps {
-  introLoaded: boolean;
   onResetToRuby: () => void;
   onConfigureActive: () => void;
   cartCount: number;
@@ -10,7 +8,6 @@ interface NavbarProps {
 }
 
 export function Navbar({
-  introLoaded,
   onResetToRuby,
   onConfigureActive,
   cartCount,
@@ -28,25 +25,13 @@ export function Navbar({
           MIRA
         </button>
 
-        {/* Right: Circular Utility Icons + White Pill Cart Button */}
+        {/* Right: Configure + White Pill Cart Button */}
         <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <AmbientAudioToggle ready={introLoaded} />
-
-          <button
-            type="button"
-            onClick={onResetToRuby}
-            title="Reset to Red Ruby start"
-            aria-label="Reset to Red Ruby start"
-            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
-          >
-            <RotateCcw className="h-4 w-4" />
-          </button>
-
           <button
             type="button"
             onClick={onConfigureActive}
-            title="Configure active ring"
-            aria-label="Configure active ring"
+            title="Configure active piece"
+            aria-label="Configure active piece"
             className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
           >
             <SlidersHorizontal className="h-4 w-4" />

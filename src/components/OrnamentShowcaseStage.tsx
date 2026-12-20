@@ -123,8 +123,8 @@ export function OrnamentShowcaseStage({
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    const folder = activeCanvasRing.sequenceFolder;
-    const total = activeCanvasRing.frameCount;
+    const folder = activeCanvasRing.sequenceFolder ?? '04_sculptural_ruby_ring';
+    const total = activeCanvasRing.frameCount ?? 300;
     const { map: loaded, loading } = getFolderCache(folder);
     const queue: number[] = [];
     let destroyed = false;

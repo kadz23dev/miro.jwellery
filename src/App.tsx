@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { AmbientAudioToggle } from './components/AmbientAudioToggle';
 import { CartDrawer } from './components/CartDrawer';
 import { CollectionSection } from './components/CollectionSection';
 import { ContactFooterSection } from './components/ContactFooterSection';
 import { HeroSection } from './components/HeroSection';
 import { IntroLoader } from './components/IntroLoader';
+import { IntroVideoStage } from './components/IntroVideoStage';
 import { Navbar } from './components/Navbar';
 import { OrnamentShowcaseStage } from './components/OrnamentShowcaseStage';
 import { PhilosophySection } from './components/PhilosophySection';
@@ -13,12 +15,15 @@ import {
   CartItem,
   MetalOption,
   RINGS,
+  RingCategory,
   RingProduct,
 } from './data/rings';
 
 export default function App() {
   const [introProgress, setIntroProgress] = useState(0);
   const [introLoaded, setIntroLoaded] = useState(false);
+  const [introVideoDone, setIntroVideoDone] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<RingCategory>('all');
   const [ringsRevealed, setRingsRevealed] = useState(false);
   const [hoveredRing, setHoveredRing] = useState<RingProduct | null>(null);
   const [selectedRing, setSelectedRing] = useState<RingProduct | null>(null);
@@ -117,6 +122,15 @@ export default function App() {
         <IntroLoader onComplete={() => setIntroLoaded(true)} />
       ) : null}
 
+      {/* Creation Video + Audio -> Syncs smoothly to 3D Scroll Ring on end */}
+      <IntroVideoStage
+        active={introLoaded && !introVideoDone}
+        onVideoEnded={() => setIntroVideoDone(true)}
+      />
+
+      {/* Starts main-page ambient music right after the intro video completes */}
+      <AmbientAudioToggle ready={introVideoDone} />
+
       {/* 3D Stage: Red Ruby Scroll Close-Up -> Hover Preview Video -> Selected Ring Image */}
       <OrnamentShowcaseStage
         introProgress={introProgress}
@@ -124,9 +138,12 @@ export default function App() {
         selectedRing={selectedRing}
       />
 
-      <div className="relative z-10">
+      <div
+        className={`relative z-10 transition-opacity duration-700 ${
+          introVideoDone ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+      >
         <Navbar
-          introLoaded={introLoaded}
           onResetToRuby={handleResetToRuby}
           onConfigureActive={() => setModalRing(activeDisplayRing)}
           cartCount={totalCount}
@@ -142,6 +159,8 @@ export default function App() {
           />
           <CollectionSection
             language="en"
+            category={activeCategory}
+            onCategoryChange={setActiveCategory}
             onConfigureRing={(ring) => {
               setSelectedRing(ring);
               setRingsRevealed(true);

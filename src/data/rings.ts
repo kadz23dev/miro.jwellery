@@ -1,6 +1,6 @@
 export type LanguageCode = 'en' | 'es' | 'fr';
 
-export type RingCategory = 'all' | 'solitaires' | 'bands';
+export type RingCategory = 'all' | 'rings' | 'earrings' | 'necklaces' | 'bracelets';
 
 export type MetalOption = '950 Platinum' | '18k White Gold' | '18k Champagne Gold';
 
@@ -17,8 +17,9 @@ export interface RingProduct {
   colorGrade: string;
   certification: string;
   image: string;
-  sequenceFolder: string;
-  frameCount: number;
+  sequenceFolder?: string;
+  frameCount?: number;
+  previewVideo?: string;
   alt: string;
 }
 
@@ -40,7 +41,7 @@ export const RINGS: RingProduct[] = [
     id: 'sculptural-ruby-infinity',
     name: 'Sculptural Ruby Infinity',
     shortLabel: 'Infinity',
-    category: 'bands',
+    category: 'rings',
     subtitle: '950 Platinum · Fluid Loop Pavé',
     description:
       'A continuous sculptural ribbon of platinum crowned with a crimson ruby centerpiece and micro-pavé brilliance.',
@@ -58,7 +59,7 @@ export const RINGS: RingProduct[] = [
     id: 'crimson-emerald-ruby',
     name: 'Crimson Emerald Solitaire',
     shortLabel: 'Ruby Cut',
-    category: 'solitaires',
+    category: 'rings',
     subtitle: '950 Platinum · Burmese Step-Cut Ruby',
     description:
       'Deep pigeon-blood emerald-cut ruby suspended in twin claw prongs over an open architectural platinum gallery.',
@@ -76,7 +77,7 @@ export const RINGS: RingProduct[] = [
     id: 'radiance-solitaire',
     name: 'The Radiance Solitaire',
     shortLabel: 'Solitaire',
-    category: 'solitaires',
+    category: 'rings',
     subtitle: '950 Platinum · Cushion Brilliance',
     description:
       'Low-profile sculpted platinum arch engineered to cradle a high-dispersion cushion-cut solitaire with uninterrupted light return.',
@@ -94,7 +95,7 @@ export const RINGS: RingProduct[] = [
     id: 'lumina-oval',
     name: 'Lumina Oval Cathedral',
     shortLabel: 'Cathedral',
-    category: 'solitaires',
+    category: 'rings',
     subtitle: '950 Platinum · Split-Shank Gallery',
     description:
       'Tapered split shoulders meet four precision claw prongs, elevating an elongated oval diamond in warm champagne fire.',
@@ -112,7 +113,7 @@ export const RINGS: RingProduct[] = [
     id: 'veritas-eternity-band',
     name: 'Veritas Pavé Eternity',
     shortLabel: 'Eternity',
-    category: 'bands',
+    category: 'rings',
     subtitle: '950 Platinum · Full-Circle Precision',
     description:
       'Continuous channel-framed band hand-set with calibrated round brilliant diamonds for effortless stacking or solo wear.',
@@ -125,6 +126,74 @@ export const RINGS: RingProduct[] = [
     sequenceFolder: '01_diamond_ring',
     frameCount: 300,
     alt: 'Veritas Pavé Eternity 950 platinum diamond band on pure black backdrop',
+  },
+  {
+    id: 'twisting-diamond-earrings',
+    name: 'Twisting Diamond Drops',
+    shortLabel: 'Earrings',
+    category: 'earrings',
+    subtitle: '950 Platinum · Sculpted Drop Silhouette',
+    description:
+      'Fluid twisted platinum ribbons set with graduated round brilliant diamonds that catch ambient light with every movement.',
+    basePrice: 8900,
+    defaultCarat: '2.0 ct',
+    clarity: 'VVS1',
+    colorGrade: 'D-E Colorless',
+    certification: 'GIA Certified',
+    image: '/assets/collection/twisting-earrings.png',
+    previewVideo: '/assets/collection/twisting-earrings.mp4',
+    alt: 'Twisting Diamond Drop Earrings in 950 platinum on pure black backdrop',
+  },
+  {
+    id: 'sculptural-ribbon-necklace',
+    name: 'Sculptural Ribbon Necklace',
+    shortLabel: 'Necklace',
+    category: 'necklaces',
+    subtitle: '950 Platinum · Graduated Pavé Collar',
+    description:
+      'An architectural collar necklace sculpted in mirror-finished platinum and lined with precision-matched pavé diamonds.',
+    basePrice: 22400,
+    defaultCarat: '2.4 ct',
+    clarity: 'IF Loupe-Clean',
+    colorGrade: 'D Colorless',
+    certification: 'GIA Certified',
+    image: '/assets/collection/sculptural-necklace.png',
+    previewVideo: '/assets/collection/sculptural-necklace.mp4',
+    alt: 'Sculptural Diamond Ribbon Necklace in 950 platinum on pure black backdrop',
+  },
+  {
+    id: 'emerald-wave-cuff',
+    name: 'Emerald Wave Diamond Cuff',
+    shortLabel: 'Wave Cuff',
+    category: 'bracelets',
+    subtitle: '950 Platinum · Architectural Wave',
+    description:
+      'Sculptural open cuff uniting emerald-cut diamond accents along a continuous wave of hand-burnished platinum.',
+    basePrice: 18500,
+    defaultCarat: '2.4 ct',
+    clarity: 'VVS1',
+    colorGrade: 'D Colorless',
+    certification: 'GIA Certified',
+    image: '/assets/collection/emerald-wave-cuff.png',
+    previewVideo: '/assets/collection/emerald-wave-cuff.mp4',
+    alt: 'Emerald Wave Diamond Cuff in 950 platinum on pure black backdrop',
+  },
+  {
+    id: 'diamond-screw-bangle',
+    name: 'Screw-Motif Diamond Bangle',
+    shortLabel: 'Bangle',
+    category: 'bracelets',
+    subtitle: '950 Platinum · Precision Lock',
+    description:
+      'Hinged architectural bangle punctuated by signature screw-motif bezels and brilliant-cut diamond stations.',
+    basePrice: 15200,
+    defaultCarat: '2.0 ct',
+    clarity: 'VVS2',
+    colorGrade: 'E Colorless',
+    certification: 'GIA Certified',
+    image: '/assets/collection/diamond-screw-bangle.png',
+    previewVideo: '/assets/collection/diamond-screw-bangle.mp4',
+    alt: 'Diamond Screw-Motif Bangle on black gloss backdrop',
   },
 ];
 
