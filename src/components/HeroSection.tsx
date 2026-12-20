@@ -19,7 +19,7 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative h-[180vh] sm:h-[210vh] w-full bg-transparent text-white pointer-events-none"
+      className="relative h-[180vh] sm:h-[200vh] w-full bg-transparent text-white pointer-events-none"
     >
       <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between pt-20 sm:pt-28 pb-6 sm:pb-8 px-5 sm:px-10 lg:px-14 overflow-hidden">
         {/* Top Right Pre-Order Pill */}

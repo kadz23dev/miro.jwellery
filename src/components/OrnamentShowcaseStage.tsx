@@ -201,10 +201,10 @@ export function OrnamentShowcaseStage({
       return null;
     };
 
-    const drawContained = (img: HTMLImageElement, alpha: number) => {
+    const drawFullScreen = (img: HTMLImageElement, alpha: number) => {
       const iw = img.naturalWidth || 1080;
       const ih = img.naturalHeight || 1920;
-      const scale = Math.min(viewW / iw, viewH / ih);
+      const scale = Math.max(viewW / iw, viewH / ih);
       const dw = iw * scale;
       const dh = ih * scale;
       const dx = (viewW - dw) * 0.5;
@@ -253,9 +253,9 @@ export function OrnamentShowcaseStage({
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, viewW, viewH);
 
-        drawContained(imgA, 1);
+        drawFullScreen(imgA, 1);
         if (imgB && frac > 0.05) {
-          drawContained(imgB, frac);
+          drawFullScreen(imgB, frac);
         }
 
         ctx.globalAlpha = 1;
@@ -309,7 +309,7 @@ export function OrnamentShowcaseStage({
             <img
               src={selectedRing.image}
               alt={selectedRing.alt}
-              className="max-h-[78vh] max-w-[82vw] object-contain mix-blend-lighten drop-shadow-[0_30px_90px_rgba(255,255,255,0.08)]"
+              className="h-full w-full object-cover object-center mix-blend-lighten"
             />
           ) : null}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_32%,rgba(0,0,0,0.82)_78%)]" />
