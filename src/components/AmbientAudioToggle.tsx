@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 // Cinematic A-minor / Fmaj7 / Dm9 / Em7 luxury fashion-film progression (Hz)
 const CHORDS: number[][] = [
@@ -15,133 +15,150 @@ const MELODY_POOL: number[][] = [
   [329.63, 392.0, 493.88, 659.25],
 ];
 
-interface AmbientAudioToggleProps {
-  ready?: boolean;
-}
+let sharedCtx: AudioContext | null = null;
+let loopsStarted = false;
+let chordTimer: number | null = null;
+let melodyTimer: number | null = null;
 
-export function AmbientAudioToggle({ ready = true }: AmbientAudioToggleProps) {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const startedLoopsRef = useRef(false);
-  const chordTimerRef = useRef<number | null>(null);
-  const melodyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
+/**
+ * Call synchronously inside a user gesture (like "Enter Atelier" click)
+ * to guarantee Web Audio playback on Vercel, Chrome, and iOS Safari.
+ */
+export function startAtelierAudio() {
+  try {
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
         .webkitAudioContext;
 
-    const ensureContextAndPlay = async () => {
-      try {
-        if (!ctxRef.current) {
-          ctxRef.current = new AudioCtx();
-        }
-        const ctx = ctxRef.current;
+    if (!sharedCtx) {
+      sharedCtx = new AudioCtx();
+    }
+    const ctx = sharedCtx;
 
-        if (ctx.state === 'suspended') {
-          await ctx.resume();
-        }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
 
-        if (ctx.state !== 'running' || startedLoopsRef.current) return;
-        startedLoopsRef.current = true;
+    if (loopsStarted) return;
+    loopsStarted = true;
 
-        const master = ctx.createGain();
-        master.gain.setValueAtTime(0.0001, ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 1.4);
-        master.connect(ctx.destination);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 1.2);
+    master.connect(ctx.destination);
 
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(850, ctx.currentTime);
-        filter.connect(master);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, ctx.currentTime);
+    filter.connect(master);
 
-        const delay = ctx.createDelay(1.2);
-        delay.delayTime.setValueAtTime(0.48, ctx.currentTime);
-        const feedback = ctx.createGain();
-        feedback.gain.setValueAtTime(0.42, ctx.currentTime);
-        const wetFilter = ctx.createBiquadFilter();
-        wetFilter.type = 'lowpass';
-        wetFilter.frequency.setValueAtTime(700, ctx.currentTime);
+    const delay = ctx.createDelay(1.2);
+    delay.delayTime.setValueAtTime(0.48, ctx.currentTime);
+    const feedback = ctx.createGain();
+    feedback.gain.setValueAtTime(0.42, ctx.currentTime);
+    const wetFilter = ctx.createBiquadFilter();
+    wetFilter.type = 'lowpass';
+    wetFilter.frequency.setValueAtTime(750, ctx.currentTime);
 
-        delay.connect(wetFilter);
-        wetFilter.connect(feedback);
-        feedback.connect(delay);
-        wetFilter.connect(master);
+    delay.connect(wetFilter);
+    wetFilter.connect(feedback);
+    feedback.connect(delay);
+    wetFilter.connect(master);
 
-        let chordIdx = 0;
+    let chordIdx = 0;
 
-        const playChord = (idx: number) => {
-          if (!ctxRef.current || ctxRef.current.state !== 'running') return;
-          const now = ctxRef.current.currentTime;
-          const chord = CHORDS[idx % CHORDS.length];
+    const playChord = (idx: number) => {
+      if (!sharedCtx || sharedCtx.state !== 'running') return;
+      const now = sharedCtx.currentTime;
+      const chord = CHORDS[idx % CHORDS.length];
 
-          chord.forEach((freq, i) => {
-            const osc = ctxRef.current!.createOscillator();
-            const g = ctxRef.current!.createGain();
-            osc.type = i === 0 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(freq, now);
-            osc.detune.setValueAtTime((i - 2) * 5, now);
+      chord.forEach((freq, i) => {
+        const osc = sharedCtx!.createOscillator();
+        const g = sharedCtx!.createGain();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.detune.setValueAtTime((i - 2) * 5, now);
 
-            const peak = i === 0 ? 0.08 : 0.032;
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(peak, now + 1.2);
-            g.gain.linearRampToValueAtTime(peak * 0.7, now + 3.2);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
+        const peak = i === 0 ? 0.085 : 0.035;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peak, now + 1.1);
+        g.gain.linearRampToValueAtTime(peak * 0.7, now + 3.2);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
 
-            osc.connect(g);
-            g.connect(filter);
-            g.connect(delay);
-            osc.start(now);
-            osc.stop(now + 4.9);
-          });
-        };
+        osc.connect(g);
+        g.connect(filter);
+        g.connect(delay);
+        osc.start(now);
+        osc.stop(now + 4.9);
+      });
+    };
 
-        const playVelvetNote = () => {
-          if (!ctxRef.current || ctxRef.current.state !== 'running') return;
-          const now = ctxRef.current.currentTime;
-          const pool = MELODY_POOL[chordIdx % MELODY_POOL.length];
-          const freq = pool[Math.floor(Math.random() * pool.length)];
+    const playVelvetNote = () => {
+      if (!sharedCtx || sharedCtx.state !== 'running') return;
+      const now = sharedCtx.currentTime;
+      const pool = MELODY_POOL[chordIdx % MELODY_POOL.length];
+      const freq = pool[Math.floor(Math.random() * pool.length)];
 
-          const osc = ctxRef.current.createOscillator();
-          const sub = ctxRef.current.createOscillator();
-          const g = ctxRef.current.createGain();
+      const osc = sharedCtx.createOscillator();
+      const sub = sharedCtx.createOscillator();
+      const g = sharedCtx.createGain();
 
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(freq * 2, now);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(freq * 2, now);
 
-          const subGain = ctxRef.current.createGain();
-          subGain.gain.setValueAtTime(0.18, now);
+      const subGain = sharedCtx.createGain();
+      subGain.gain.setValueAtTime(0.18, now);
 
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.065, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
 
-          osc.connect(g);
-          sub.connect(subGain);
-          subGain.connect(g);
-          g.connect(filter);
-          g.connect(delay);
+      osc.connect(g);
+      sub.connect(subGain);
+      subGain.connect(g);
+      g.connect(filter);
+      g.connect(delay);
 
-          osc.start(now);
-          sub.start(now);
-          osc.stop(now + 2.5);
-          sub.stop(now + 2.5);
-        };
+      osc.start(now);
+      sub.start(now);
+      osc.stop(now + 2.5);
+      sub.stop(now + 2.5);
+    };
 
-        playChord(0);
-        chordTimerRef.current = window.setInterval(() => {
+    const beginPlayback = () => {
+      playChord(0);
+      if (chordTimer === null) {
+        chordTimer = window.setInterval(() => {
           chordIdx = (chordIdx + 1) % CHORDS.length;
           playChord(chordIdx);
         }, 4200);
-
-        playVelvetNote();
-        melodyTimerRef.current = window.setInterval(playVelvetNote, 1350);
-      } catch {
-        // Ignore if browser blocks until next user gesture
+      }
+      playVelvetNote();
+      if (melodyTimer === null) {
+        melodyTimer = window.setInterval(playVelvetNote, 1350);
       }
     };
+
+    if (ctx.state === 'running') {
+      beginPlayback();
+    } else {
+      ctx.resume().then(beginPlayback).catch(() => {});
+    }
+  } catch {
+    // Ignore unsupported audio environments
+  }
+}
+
+interface AmbientAudioToggleProps {
+  ready?: boolean;
+}
+
+export function AmbientAudioToggle({ ready = true }: AmbientAudioToggleProps) {
+  useEffect(() => {
+    if (!ready) return;
 
     const events = [
       'pointerdown',
@@ -152,40 +169,26 @@ export function AmbientAudioToggle({ ready = true }: AmbientAudioToggleProps) {
       'keydown',
     ] as const;
 
-    const onInteract = () => {
-      ensureContextAndPlay().then(() => {
-        if (startedLoopsRef.current) {
-          events.forEach((ev) =>
-            window.removeEventListener(ev, onInteract, { capture: true }),
-          );
-        }
-      });
+    const unlock = () => {
+      startAtelierAudio();
+      if (sharedCtx?.state === 'running') {
+        events.forEach((ev) =>
+          window.removeEventListener(ev, unlock, { capture: true }),
+        );
+      }
     };
 
     events.forEach((ev) =>
-      window.addEventListener(ev, onInteract, { capture: true, passive: true }),
+      window.addEventListener(ev, unlock, { capture: true, passive: true }),
     );
-
-    if (ready) {
-      ensureContextAndPlay();
-    }
+    startAtelierAudio();
 
     return () => {
       events.forEach((ev) =>
-        window.removeEventListener(ev, onInteract, { capture: true }),
+        window.removeEventListener(ev, unlock, { capture: true }),
       );
     };
   }, [ready]);
-
-  useEffect(() => {
-    return () => {
-      if (chordTimerRef.current !== null)
-        window.clearInterval(chordTimerRef.current);
-      if (melodyTimerRef.current !== null)
-        window.clearInterval(melodyTimerRef.current);
-      ctxRef.current?.close().catch(() => {});
-    };
-  }, []);
 
   return null;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Gem } from 'lucide-react';
+import { startAtelierAudio } from './AmbientAudioToggle';
 
 interface IntroLoaderProps {
   onComplete: () => void;
@@ -7,6 +8,7 @@ interface IntroLoaderProps {
 
 export function IntroLoader({ onComplete }: IntroLoaderProps) {
   const [progress, setProgress] = useState(0);
+  const [readyToEnter, setReadyToEnter] = useState(false);
   const [exiting, setExiting] = useState(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -18,10 +20,9 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
       img.src = `/frames/04_sculptural_ruby_ring/frame_${String(i).padStart(6, '0')}.jpg`;
     }
 
-    const duration = 2400;
+    const duration = 2000;
     const start = performance.now();
     let rafId = 0;
-    let timerId: number | undefined;
 
     const tick = (now: number) => {
       const elapsed = now - start;
@@ -32,17 +33,20 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setExiting(true);
-        timerId = window.setTimeout(() => onCompleteRef.current(), 700);
+        setReadyToEnter(true);
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (timerId !== undefined) window.clearTimeout(timerId);
-    };
+    return () => cancelAnimationFrame(rafId);
   }, []);
+
+  const handleEnter = () => {
+    if (!readyToEnter || exiting) return;
+    startAtelierAudio();
+    setExiting(true);
+    window.setTimeout(() => onCompleteRef.current(), 650);
+  };
 
   const stageText =
     progress < 35
@@ -55,9 +59,12 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
 
   return (
     <div
+      onClick={handleEnter}
       aria-live="polite"
       aria-label="Loading MIRA Atelier"
       className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black text-white transition-all duration-700 ease-out ${
+        readyToEnter ? 'cursor-pointer' : ''
+      } ${
         exiting
           ? 'opacity-0 -translate-y-4 pointer-events-none'
           : 'opacity-100 translate-y-0'
@@ -95,6 +102,25 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
             <span>{stageText}</span>
             <span>{progress}%</span>
           </div>
+        </div>
+
+        <div
+          className={`pt-2 transition-all duration-500 ${
+            readyToEnter
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-2 pointer-events-none'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEnter();
+            }}
+            className="rounded-full bg-white px-7 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-black shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-transform duration-200 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            Enter Atelier
+          </button>
         </div>
       </div>
     </div>
