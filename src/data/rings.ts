@@ -20,6 +20,7 @@ export interface RingProduct {
   sequenceFolder?: string;
   frameCount?: number;
   previewVideo?: string;
+  checkoutVideo?: string;
   alt: string;
 }
 
@@ -53,6 +54,7 @@ export const RINGS: RingProduct[] = [
     image: '/assets/aistudio/Ruby_Infinity_Loop_Statement_Ring_f89c1dc2.png',
     sequenceFolder: '04_sculptural_ruby_ring',
     frameCount: 300,
+    checkoutVideo: '/assets/checkout/pack-02-b0fe802a.mp4',
     alt: 'Sculptural Ruby Infinity statement ring on pure black backdrop',
   },
   {
@@ -71,6 +73,7 @@ export const RINGS: RingProduct[] = [
     image: '/frames/03_ruby_ring/frame_000300.jpg',
     sequenceFolder: '03_ruby_ring',
     frameCount: 300,
+    checkoutVideo: '/assets/checkout/pack-03-08044084.mp4',
     alt: 'Crimson Emerald Solitaire 950 platinum ruby ring on pure black backdrop',
   },
   {
@@ -89,6 +92,7 @@ export const RINGS: RingProduct[] = [
     image: HERO_RING_IMAGE,
     sequenceFolder: '05_diamond_solitaire_ring',
     frameCount: 300,
+    checkoutVideo: '/assets/checkout/pack-01-472ba17c.mp4',
     alt: 'The Radiance Solitaire 950 platinum ring arch with cushion-cut diamond on pure black backdrop',
   },
   {
@@ -107,6 +111,7 @@ export const RINGS: RingProduct[] = [
     image: '/assets/images/ring_emerald_bezel_1797760750881.jpg',
     sequenceFolder: '02_diamond_ring_animation',
     frameCount: 300,
+    checkoutVideo: '/assets/checkout/pack-06-af663f31.mp4',
     alt: 'Lumina Oval Cathedral platinum diamond engagement ring on pure black backdrop',
   },
   {
@@ -125,6 +130,7 @@ export const RINGS: RingProduct[] = [
     image: '/assets/images/ring_eternity_band_1797760749211.jpg',
     sequenceFolder: '01_diamond_ring',
     frameCount: 300,
+    checkoutVideo: '/assets/checkout/pack-04-98b3fbc5.mp4',
     alt: 'Veritas Pavé Eternity 950 platinum diamond band on pure black backdrop',
   },
   {
@@ -142,6 +148,7 @@ export const RINGS: RingProduct[] = [
     certification: 'GIA Certified',
     image: '/assets/collection/twisting-earrings.png',
     previewVideo: '/assets/collection/twisting-earrings.mp4',
+    checkoutVideo: '/assets/checkout-luxury-box.mp4',
     alt: 'Twisting Diamond Drop Earrings in 950 platinum on pure black backdrop',
   },
   {
@@ -159,6 +166,7 @@ export const RINGS: RingProduct[] = [
     certification: 'GIA Certified',
     image: '/assets/collection/sculptural-necklace.png',
     previewVideo: '/assets/collection/sculptural-necklace.mp4',
+    checkoutVideo: '/assets/checkout/pack-05-6031e37f.mp4',
     alt: 'Sculptural Diamond Ribbon Necklace in 950 platinum on pure black backdrop',
   },
   {
@@ -176,6 +184,7 @@ export const RINGS: RingProduct[] = [
     certification: 'GIA Certified',
     image: '/assets/collection/emerald-wave-cuff.png',
     previewVideo: '/assets/collection/emerald-wave-cuff.mp4',
+    checkoutVideo: '/assets/checkout/pack-07-39b2356c.mp4',
     alt: 'Emerald Wave Diamond Cuff in 950 platinum on pure black backdrop',
   },
   {
@@ -192,7 +201,8 @@ export const RINGS: RingProduct[] = [
     colorGrade: 'E Colorless',
     certification: 'GIA Certified',
     image: '/assets/collection/diamond-screw-bangle.png',
-    previewVideo: '/assets/collection/diamond-screw-bangle.mp4',
+    previewVideo: '/assets/checkout/pack-08-9adc1f09.mp4',
+    checkoutVideo: '/assets/checkout/pack-09-f2063900.mp4',
     alt: 'Diamond Screw-Motif Bangle on black gloss backdrop',
   },
 ];

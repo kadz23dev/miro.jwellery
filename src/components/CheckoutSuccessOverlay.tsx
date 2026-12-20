@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { CartItem } from '../data/rings';
 
@@ -18,16 +18,45 @@ export function CheckoutSuccessOverlay({
   onClose,
 }: CheckoutSuccessOverlayProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [phase, setPhase] = useState<'packing' | 'success'>('packing');
+
+  // Only play packing videos belonging to the exact checked-out products
+  const packingQueue = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { name: string; src: string }[] = [];
+    for (const item of items) {
+      const src = item.ring.checkoutVideo;
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        list.push({ name: item.ring.name, src });
+      }
+    }
+    return list;
+  }, [items]);
+
+  const [queueIndex, setQueueIndex] = useState(0);
+  const [phase, setPhase] = useState<'packing' | 'success'>(
+    packingQueue.length > 0 ? 'packing' : 'success',
+  );
+
+  const currentVideo = packingQueue[queueIndex];
 
   useEffect(() => {
+    if (phase !== 'packing' || !currentVideo) return;
     const video = videoRef.current;
     if (!video) return;
     video.currentTime = 0;
     video.play().catch(() => {
-      setPhase('success');
+      handleVideoStepEnd();
     });
-  }, []);
+  }, [phase, queueIndex, currentVideo]);
+
+  const handleVideoStepEnd = () => {
+    if (queueIndex + 1 < packingQueue.length) {
+      setQueueIndex((i) => i + 1);
+    } else {
+      setPhase('success');
+    }
+  };
 
   const total = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -41,7 +70,7 @@ export function CheckoutSuccessOverlay({
       aria-label="Order Packing and Confirmation"
       className="fixed inset-0 z-[100] h-[100dvh] w-screen bg-black text-white flex items-center justify-center overflow-hidden"
     >
-      {/* Phase 1: Full-Screen Luxury Box Packing Video */}
+      {/* Phase 1: Full-Screen Product-Specific Packing Video(s) */}
       <div
         className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ease-out ${
           phase === 'packing'
@@ -58,23 +87,28 @@ export function CheckoutSuccessOverlay({
               'radial-gradient(ellipse 75% 92% at 50% 50%, black 62%, transparent 100%)',
           }}
         >
-          <video
-            ref={videoRef}
-            src="/assets/checkout-luxury-box.mp4"
-            playsInline
-            muted
-            preload="auto"
-            onEnded={() => setPhase('success')}
-            onError={() => setPhase('success')}
-            className="h-[100dvh] w-auto max-w-full object-contain"
-          />
+          {currentVideo ? (
+            <video
+              key={currentVideo.src}
+              ref={videoRef}
+              src={currentVideo.src}
+              playsInline
+              muted
+              preload="auto"
+              onEnded={handleVideoStepEnd}
+              onError={handleVideoStepEnd}
+              className="h-[100dvh] w-auto max-w-full object-contain"
+            />
+          ) : null}
         </div>
 
-        <div className="pointer-events-none absolute bottom-10 inset-x-0 flex flex-col items-center gap-2 text-center px-6">
-          <span className="rounded-full border border-white/20 bg-black/65 px-5 py-2 text-[10px] font-medium uppercase tracking-[0.22em] text-white/90 backdrop-blur-md">
-            Preparing Your Signature MIRA Box
-          </span>
-        </div>
+        {currentVideo ? (
+          <div className="pointer-events-none absolute bottom-10 inset-x-0 flex flex-col items-center gap-2 text-center px-6">
+            <span className="rounded-full border border-white/20 bg-black/65 px-5 py-2 text-[10px] font-medium uppercase tracking-[0.22em] text-white/90 backdrop-blur-md">
+              Packing {currentVideo.name}
+            </span>
+          </div>
+        ) : null}
       </div>
 
       {/* Phase 2: Elegant Circular Purchase Successful Reveal */}
