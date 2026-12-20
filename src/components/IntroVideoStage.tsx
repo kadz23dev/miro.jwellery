@@ -50,7 +50,7 @@ export function IntroVideoStage({
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-black flex items-center justify-center transition-opacity duration-700 ease-out ${
+      className={`fixed inset-0 h-[100dvh] w-screen z-50 bg-black flex items-center justify-center overflow-hidden transition-opacity duration-700 ease-out ${
         active ? 'pointer-events-auto' : 'pointer-events-none opacity-0'
       } ${fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
@@ -61,7 +61,11 @@ export function IntroVideoStage({
         playsInline
         onEnded={triggerHandoff}
         onError={triggerHandoff}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(0,0,0,0.75)_88%)]"
       />
 
       {/* Subtle Skip button */}

@@ -62,7 +62,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
       onClick={handleEnter}
       aria-live="polite"
       aria-label="Loading MIRA Atelier"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black text-white transition-all duration-700 ease-out ${
+      className={`fixed inset-0 h-[100dvh] w-screen z-[100] flex flex-col items-center justify-center bg-black text-white transition-all duration-700 ease-out ${
         readyToEnter ? 'cursor-pointer' : ''
       } ${
         exiting
